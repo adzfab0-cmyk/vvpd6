@@ -1,64 +1,102 @@
-from numpy import *
+"""Работа с двумерным массивом: ввод, создание, просмотр и обработка."""
+
+import numpy as np
+
 
 def get_size():
+    """Запросить у пользователя ширину и высоту массива."""
     print("Введите ширину и высоту массива через пробел:")
-    a, b = map(int,input().split())
-    return a, b
+    width, height = map(int, input().split())
+    return width, height
 
-def hands(a,b):
-    arr = zeros((b,a), dtype=int)
-    for i in range(b):
-        for j in range(a):
+
+def fill_manually(width, height):
+    """Заполнить массив числами, введёнными вручную."""
+    arr = np.zeros((height, width), dtype=int)
+    for i in range(height):
+        for j in range(width):
             arr[i][j] = int(input(f"Введите элемент под индексом [{i}],[{j}]: "))
     print("Массив создан")
     return arr
 
-def auto(a,b):
-    arr = random.randint(0,101, size=(b,a))
+
+def fill_randomly(width, height):
+    """Заполнить массив случайными числами от 0 до 100."""
+    arr = np.random.randint(0, 101, size=(height, width))
     print("Массив создан")
     return arr
 
-def f6(arr):
-    n = 1
-    for string in arr:
-        s = sum(string)
-        print(f"Сумма {n} строки равна {s}")
-        n += 1
-    n = 1
-    col_s = sum(arr,axis=0)
-    for i in range(len(col_s)):
-        print(f"Сумма {n} столбца равна {col_s[i]}")
-        n += 1
 
-def f9(arr):
-    s = triu(arr, k=1).sum()
-    print(f"Сумма элементов выше главной диагонали: {s}")
+def print_row_col_sums(arr):
+    """Вывести сумму элементов каждой строки и каждого столбца."""
+    for number, row in enumerate(arr, start=1):
+        print(f"Сумма {number} строки равна {np.sum(row)}")
+    for number, col_sum in enumerate(np.sum(arr, axis=0), start=1):
+        print(f"Сумма {number} столбца равна {col_sum}")
 
-def f12(arr):
-    c = 0
-    arr = triu(arr, k=1)
-    for i in arr:
-        for j in i:
-            if j>0:
-                c += 1
-    print(f"Количество положительных элементов массива, расположенных выше главной диагонали: {c}")
 
-def f17(arr):
-    new_arr = sort(arr, axis=0)
+def print_sum_above_diagonal(arr):
+    """Вывести сумму элементов выше главной диагонали."""
+    total = np.triu(arr, k=1).sum()
+    print(f"Сумма элементов выше главной диагонали: {total}")
+
+
+def print_positive_above_diagonal(arr):
+    """Вывести количество положительных элементов выше главной диагонали."""
+    count = np.count_nonzero(np.triu(arr, k=1) > 0)
+    print(f"Количество положительных элементов массива, расположенных выше главной диагонали: {count}")
+
+
+def print_sorted_columns(arr):
+    """Вывести матрицу с упорядоченными по возрастанию столбцами."""
+    sorted_arr = np.sort(arr, axis=0)
     print("Матрица c упорядоченными по возрастанию элементами каждого столбца:")
-    print(new_arr)
+    print(sorted_arr)
 
-def f20(arr):
-    n = 1
-    m = []
-    for string in arr:
-        s = sum(string)
-        m.append([int(s),n])
-        n += 1
-    print(f"Строка с наибольшей суммой элементов: {sorted(m)[-1][1]}")
-    
+
+def print_max_sum_row(arr):
+    """Вывести номер строки с наибольшей суммой элементов."""
+    sums = [(int(np.sum(row)), number) for number, row in enumerate(arr, start=1)]
+    print(f"Строка с наибольшей суммой элементов: {max(sums)[1]}")
+
+
+def functions_menu(arr):
+    """Показать меню функций и выполнить выбранную."""
+    print("a - 6) Вычислите сумму элементов каждого столбца и строки")
+    print("b - 9) Вычислить сумму элементов массива, расположенных выше главной диагонали")
+    print("c - 12) Найти количество положительных элементов массива, расположенных выше главной диагонали")
+    print("d - 17) Составьте программу, упорядочивающую по возрастанию элементы каждого столбца матрицы размером m*n")
+    print("e - 20) Найти строку с наибольшей суммой элементов")
+    actions = {
+        "a": print_row_col_sums,
+        "b": print_sum_above_diagonal,
+        "c": print_positive_above_diagonal,
+        "d": print_sorted_columns,
+        "e": print_max_sum_row,
+    }
+    choice = input("Выберите действие: ")
+    if choice in actions:
+        actions[choice](arr)
+    while input("Введите 0, чтобы вернуться назад: ") != "0":
+        pass
+
+
+def create_array_menu(width, height):
+    """Меню создания массива. Возвращает массив или None."""
+    print("1 - Вручную")
+    print("2 - Автоматически (случайные числа от 0 до 100)")
+    print("0 - Назад")
+    choice = input("Выберите действие: ")
+    if choice == "1":
+        return fill_manually(width, height)
+    if choice == "2":
+        return fill_randomly(width, height)
+    return None
+
+
 def main():
-    a, b = 0, 0
+    """Главное меню программы."""
+    width, height = 0, 0
     arr = None
     while True:
         print("меню!")
@@ -71,50 +109,27 @@ def main():
         choice = input("Выберите действие: ")
         if choice == "5":
             break
-        if choice == "1":
-            a,b = get_size()
-        if choice == "2":
-            if a == 0 or b == 0:
+        elif choice == "1":
+            width, height = get_size()
+        elif choice == "2":
+            if width == 0 or height == 0:
                 print("Сначала введите размер массива в пункте 1")
                 continue
-            print("1 - Вручную")
-            print("2 - Автоматически (случайные числа от 0 до 100)")
-            print("0 - Назад")
-            choice1 = input("Выберите действие: ")
-            if choice1 == "0":
-                continue
-            if choice1 == "1":
-                arr = hands(a,b)
-            if choice1 == "2":
-                arr = auto(a,b)
-        if choice == "3":
+            created = create_array_menu(width, height)
+            if created is not None:
+                arr = created
+        elif choice == "3":
             if arr is None:
                 print("Сначала заполните массив в пункте 2")
                 continue
             print("Массив:")
             print(arr)
-        if choice == "4":
+        elif choice == "4":
             if arr is None:
                 print("Сначала заполните массив в пункте 2")
                 continue
-            print("a - 6) Вычислите сумму элементов каждого столбца и строки")
-            print("b - 9) Вычислить сумму элементов массива, расположенных выше главной диагонали")
-            print("c - 12) Найти количество положительных элементов массива, расположенных выше главной диагонали")
-            print("d - 17) Составьте программу, упорядочивающую по возрастанию элементы каждого столбца матрицы размером m*n")
-            print("e - 20) Найти строку с наибольшей суммой элементов")
-            choice2 = input("Выберите действие: ")
-            if choice2 == "a":
-                f6(arr)
-            if choice2 == "b":
-                f9(arr)
-            if choice2 == "c":
-                f12(arr)
-            if choice2 == "d":
-                f17(arr)
-            if choice2 == "e":
-                f20(arr)
-            while True:
-                back = input("Введите 0, чтобы вернуться назад: ")
-                if back == "0":
-                    break
-main()
+            functions_menu(arr)
+
+
+if __name__ == "__main__":
+    main()
