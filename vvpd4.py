@@ -119,6 +119,7 @@ def main():
             break
         elif choice == "1":
             width, height = get_size()
+            arr = None
         elif choice == "2":
             if width == 0 or height == 0:
                 print("Сначала введите размер массива в пункте 1")
