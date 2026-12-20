@@ -23,7 +23,12 @@ def fill_manually(width, height):
     arr = np.zeros((height, width), dtype=int)
     for i in range(height):
         for j in range(width):
-            arr[i][j] = int(input(f"Введите элемент под индексом [{i}],[{j}]: "))
+            while True:
+                try:
+                    arr[i][j] = int(input(f"Введите элемент под индексом [{i}],[{j}]: "))
+                    break
+                except ValueError:
+                    print("Ошибка: введите целое число.")
     print("Массив создан")
     return arr
 
