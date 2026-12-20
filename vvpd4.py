@@ -6,7 +6,15 @@ import numpy as np
 def get_size():
     """Запросить у пользователя ширину и высоту массива."""
     print("Введите ширину и высоту массива через пробел:")
-    width, height = map(int, input().split())
+    while True:
+        try:
+            width, height = map(int, input().split())
+        except ValueError:
+            print("Ошибка: введите два целых числа через пробел.")
+            continue
+        if width > 0 and height > 0:
+            break
+        print("Ошибка: размеры должны быть положительными.")
     return width, height
 
 
